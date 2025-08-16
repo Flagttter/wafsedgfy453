@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caillou's Goon Corner - Fantasy Gaming</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Uncial+Antiqua&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Container for all content */
+        .main-container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            z-index: 10;
+        }
+
+        /* Background effects container - stays behind everything */
+        .background-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Particle canvas */
+        .particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Interactive overlay for particles */
+        .particle-interaction {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            cursor: crosshair;
+        }
+
+        /* Game portal container */
+        .game-portal {
+            position: relative;
+            z-index: 15;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header */
+        .portal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .portal-title {
+            font-family: 'Uncial Antiqua', cursive;
+            font-size: 3.5rem;
+            color: #ffd700;
+            text-shadow: 
+                0 0 10px #ffd700,
+                0 0 20px #ffd700,
+                0 0 30px #ffa500,
+                2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 10px;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .titleGlow {
+            animation-name: titleGlow;
+        }
+
+        @keyframes titleGlow {
+            from { 
+                text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700, 0 0 30px #ffa500, 2px 2px 4px rgba(0,0,0,0.8); 
+            }
+            to { 
+                text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700, 0 0 40px #ffa500, 2px 2px 4px rgba(0,0,0,0.8); 
+            }
+        }
+
+        .portal-subtitle {
+            font-size: 1.2rem;
+            color: #c9b037;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .game-credit {
+            font-size: 0.9rem;
+            color: #8b7355;
+            margin-top: 10px;
+            font-style: italic;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        /* Game frame container */
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(145deg, #2c1810, #1a0f08);
+            border: 3px solid #8b4513;
+            border-radius: 15px;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.3),
+                inset 0 0 20px rgba(0, 0, 0, 0.5),
+                0 10px 30px rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            margin-bottom: 30px;
+            z-index: 25;
+        }
+
+        .frame-decoration {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 215, 0, 0.1) 50%, transparent 70%);
+            animation: borderPulse 3s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        .borderPulse {
+            animation-name: borderPulse;
+        }
+
+        @keyframes borderPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+
+        .game-frame {
+            width: 100%;
+            height: 70vh;
+            min-height: 500px;
+            border: 2px solid #654321;
+            border-radius: 10px;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            z-index: 30;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* UI Cover overlays to hide game interface elements */
+        .ui-cover {
+            position: absolute;
+            background: linear-gradient(145deg, #2c1810, #1a0f08);
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        /* Top UI cover - hides social media buttons and language selector */
+        .ui-cover-top {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, #2c1810 0%, #2c1810 70%, rgba(44, 24, 16, 0.8) 100%);
+        }
+
+        /* Bottom UI cover - hides Stein.World, GameFlare.com, Action Games >> */
+        .ui-cover-bottom {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to top, #2c1810 0%, #2c1810 70%, rgba(44, 24, 16, 0.8) 100%);
+        }
+
+        /* Custom fullscreen controls */
+        .fullscreen-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 45;
+            display: flex;
+            gap: 10px;
+        }
+
+        .fullscreen-btn {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.95), rgba(184, 134, 11, 0.95));
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            color: #2c1810;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fullscreen-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+            background: linear-gradient(145deg, rgba(255, 215, 0, 1), rgba(184, 134, 11, 1));
+        }
+
+        .fullscreen-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Enhanced fullscreen mode */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 9999;
+            display: none;
+        }
+
+        .fullscreen-overlay.active {
+            display: block;
+        }
+
+        .fullscreen-overlay iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .fullscreen-exit {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.95), rgba(184, 134, 11, 0.95));
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            color: #2c1810;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fullscreen-exit:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        /* Corner ornaments - positioned outside game area */
+        .corner-ornament {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ffd700 0%, #b8860b 70%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffd700;
+            animation: ornamentFloat 4s ease-in-out infinite;
+            z-index: 20;
+        }
+
+        .corner-ornament::before {
+            content: '⚜';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #2c1810;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .corner-ornament.top-left { top: -50px; left: -50px; }
+        .corner-ornament.top-right { top: -50px; right: -50px; animation-delay: -1s; }
+        .corner-ornament.bottom-left { bottom: -50px; left: -50px; animation-delay: -2s; }
+        .corner-ornament.bottom-right { bottom: -50px; right: -50px; animation-delay: -3s; }
+
+        .ornamentFloat {
+            animation-name: ornamentFloat;
+        }
+
+        @keyframes ornamentFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+        }
+
+        /* Side magical effects - positioned around game container */
+        .side-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .magic-orb {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.8), rgba(255, 165, 0, 0.4), transparent);
+            animation: orbFloat 8s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .magic-orb::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.6), transparent);
+            animation: orbSpin 6s linear infinite;
+        }
+
+        /* Position orbs outside the game area */
+        .magic-orb.left-top { top: 20%; left: -80px; }
+        .magic-orb.left-bottom { bottom: 20%; left: -60px; animation-delay: -2s; }
+        .magic-orb.right-top { top: 30%; right: -70px; animation-delay: -4s; }
+        .magic-orb.right-bottom { bottom: 25%; right: -90px; animation-delay: -6s; }
+
+        .orbFloat {
+            animation-name: orbFloat;
+        }
+
+        .orbSpin {
+            animation-name: orbSpin;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0.7; }
+            25% { transform: translateY(-20px) translateX(10px) scale(1.1); opacity: 1; }
+            50% { transform: translateY(-10px) translateX(-15px) scale(0.9); opacity: 0.8; }
+            75% { transform: translateY(-30px) translateX(5px) scale(1.05); opacity: 0.9; }
+        }
+
+        @keyframes orbSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mystical runes around the edges */
+        .mystical-rune {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(255, 215, 0, 0.6);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            animation: runeGlow 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Position runes outside the game container */
+        .mystical-rune.rune-1 { top: 10%; left: -40px; animation-delay: 0s; }
+        .mystical-rune.rune-2 { top: 25%; right: -30px; animation-delay: -1s; }
+        .mystical-rune.rune-3 { top: 60%; left: -50px; animation-delay: -2s; }
+        .mystical-rune.rune-4 { bottom: 30%; right: -35px; animation-delay: -3s; }
+        .mystical-rune.rune-5 { bottom: 10%; left: -30px; animation-delay: -4s; }
+        .mystical-rune.rune-6 { top: 45%; right: -45px; animation-delay: -5s; }
+
+        .runeGlow {
+            animation-name: runeGlow;
+        }
+
+        @keyframes runeGlow {
+            0%, 100% { opacity: 0.4; transform: scale(1) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+        }
+
+        /* Lightning effects in background */
+        .lightning-bolt {
+            position: absolute;
+            width: 2px;
+            height: 150px;
+            background: linear-gradient(to bottom, rgba(135, 206, 250, 0.8), transparent);
+            box-shadow: 0 0 10px rgba(135, 206, 250, 0.6);
+            animation: lightning 5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .lightning-bolt.bolt-1 { top: 10%; left: 5%; }
+        .lightning-bolt.bolt-2 { top: 40%; right: 8%; animation-delay: -2s; }
+        .lightning-bolt.bolt-3 { bottom: 20%; left: 90%; animation-delay: -4s; }
+
+        .lightning {
+            animation-name: lightning;
+        }
+
+        @keyframes lightning {
+            0%, 90%, 100% { opacity: 0; transform: scaleY(0); }
+            5%, 15% { opacity: 1; transform: scaleY(1); }
+            10% { opacity: 0.8; transform: scaleY(0.8); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .portal-title {
+                font-size: 2.5rem;
+            }
+            
+            .game-frame {
+                height: 60vh;
+                min-height: 400px;
+            }
+            
+            .particle-interaction {
+                cursor: pointer;
+            }
+
+            /* Hide side effects on mobile to prevent overlap */
+            .magic-orb,
+            .mystical-rune {
+                display: none;
+            }
+
+            .fullscreen-controls {
+                top: 10px;
+                right: 10px;
+            }
+
+            .fullscreen-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Background effects -->
+        <div class="background-effects">
+            <canvas id="particles-canvas" class="particles-canvas"></canvas>
+            <div class="lightning-bolt bolt-1"></div>
+            <div class="lightning-bolt bolt-2"></div>
+            <div class="lightning-bolt bolt-3"></div>
+        </div>
+        
+        <!-- Interactive particle overlay -->
+        <div class="particle-interaction"></div>
+        
+        <div class="game-portal">
+            <header class="portal-header">
+                <h1 class="portal-title titleGlow">Caillou's Goon Corner</h1>
+                <p class="portal-subtitle">Enter the Realm of Adventure</p>
+                <p class="game-credit">This incredible gaming experience has been carefully crafted and belongs to Anousith, showcasing their exceptional talent in game development. The embedded game represents Anousith's creative vision and technical expertise in creating immersive interactive entertainment. All rights and ownership of this game content are exclusively held by Anousith.</p>
+            </header>
+            
+            <div class="game-container">
+                <div class="frame-decoration borderPulse"></div>
+                
+                <!-- Corner ornaments positioned outside game area -->
+                <div class="corner-ornament top-left ornamentFloat"></div>
+                <div class="corner-ornament top-right ornamentFloat"></div>
+                <div class="corner-ornament bottom-left ornamentFloat"></div>
+                <div class="corner-ornament bottom-right ornamentFloat"></div>
+                
+                <!-- Side magical effects -->
+                <div class="side-effects">
+                    <div class="magic-orb left-top orbFloat">
+                        <div class="orbSpin"></div>
+                    </div>
+                    <div class="magic-orb left-bottom orbFloat">
+                        <div class="orbSpin"></div>
+                    </div>
+                    <div class="magic-orb right-top orbFloat">
+                        <div class="orbSpin"></div>
+                    </div>
+                    <div class="magic-orb right-bottom orbFloat">
+                        <div class="orbSpin"></div>
+                    </div>
+                    
+                    <div class="mystical-rune rune-1 runeGlow">⚡</div>
+                    <div class="mystical-rune rune-2 runeGlow">🔮</div>
+                    <div class="mystical-rune rune-3 runeGlow">⭐</div>
+                    <div class="mystical-rune rune-4 runeGlow">🌙</div>
+                    <div class="mystical-rune rune-5 runeGlow">💫</div>
+                    <div class="mystical-rune rune-6 runeGlow">✨</div>
+                </div>
+                
+                <div class="game-frame">
+                    <!-- Custom fullscreen controls -->
+                    <div class="fullscreen-controls">
+                        <button class="fullscreen-btn" onclick="toggleCustomFullscreen()" title="Custom Fullscreen">⛶</button>
+                        <button class="fullscreen-btn" onclick="toggleGameFullscreen()" title="Browser Fullscreen">⤢</button>
+                    </div>
+                    
+                    <!-- UI Cover overlays to hide game interface -->
+                    <div class="ui-cover ui-cover-top"></div>
+                    <div class="ui-cover ui-cover-bottom"></div>
+                    
+                    <iframe id="iframe-in-game" class="game-iframe"
+                        src="https://www.gameflare.com/embed/steinworld/"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom fullscreen overlay -->
+    <div id="fullscreen-overlay" class="fullscreen-overlay">
+        <button class="fullscreen-exit" onclick="exitCustomFullscreen()" title="Exit Fullscreen">×</button>
+        <iframe id="fullscreen-iframe" src="https://www.gameflare.com/embed/steinworld/"></iframe>
+    </div>
+
+    <script>
+        // Particle System - Compatible with all browsers
+        function createParticleSystem() {
+            const canvas = document.getElementById('particles-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            
+            let particles = [];
+            const mouse = { x: 0, y: 0 };
+            let animationId;
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            function createParticle(x, y) {
+                return {
+                    x: x || Math.random() * canvas.width,
+                    y: y || Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    size: Math.random() * 3 + 1,
+                    opacity: Math.random() * 0.5 + 0.2,
+                    life: Math.random() * 200 + 100,
+                    maxLife: Math.random() * 200 + 100,
+                    hue: Math.random() * 60 + 30
+                };
+            }
+            
+            function initParticles() {
+                particles = [];
+                const particleCount = Math.min(80, Math.floor((canvas.width * canvas.height) / 20000));
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(createParticle());
+                }
+            }
+            
+            function updateParticles() {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const particle = particles[i];
+                    
+                    // Update position
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    
+                    // Mouse interaction
+                    const dx = mouse.x - particle.x;
+                    const dy = mouse.y - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 100) {
+                        const force = (100 - distance) / 100;
+                        particle.vx += dx * force * 0.001;
+                        particle.vy += dy * force * 0.001;
+                        particle.size += force * 0.5;
+                        particle.opacity += force * 0.3;
+                    }
+                    
+                    // Decrease life
+                    particle.life--;
+                    particle.size = Math.max(0.1, particle.size * 0.995);
+                    particle.opacity = Math.max(0.1, particle.opacity * 0.998);
+                    
+                    // Wrap around edges
+                    if (particle.x < 0) particle.x = canvas.width;
+                    if (particle.x > canvas.width) particle.x = 0;
+                    if (particle.y < 0) particle.y = canvas.height;
+                    if (particle.y > canvas.height) particle.y = 0;
+                    
+                    // Remove dead particles
+                    if (particle.life <= 0) {
+                        particles[i] = createParticle();
+                    }
+                }
+            }
+            
+            function drawParticles() {
+                ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(particle => {
+                    ctx.save();
+                    ctx.globalAlpha = particle.opacity;
+                    ctx.fillStyle = 'hsl(' + particle.hue + ', 70%, 60%)';
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+            
+            function animate() {
+                updateParticles();
+                drawParticles();
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            function addParticles(x, y) {
+                for (let i = 0; i < 5; i++) {
+                    particles.push(createParticle(
+                        x + (Math.random() - 0.5) * 20,
+                        y + (Math.random() - 0.5) * 20
+                    ));
+                }
+            }
+            
+            // Event listeners
+            window.addEventListener('resize', resizeCanvas);
+            
+            const interactionDiv = document.querySelector('.particle-interaction');
+            if (interactionDiv) {
+                interactionDiv.addEventListener('mousemove', function(e) {
+                    mouse.x = e.clientX;
+                    mouse.y = e.clientY;
+                });
+                
+                interactionDiv.addEventListener('click', function(e) {
+                    addParticles(e.clientX, e.clientY);
+                });
+                
+                interactionDiv.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                    if (e.touches && e.touches[0]) {
+                        mouse.x = e.touches[0].clientX;
+                        mouse.y = e.touches[0].clientY;
+                    }
+                });
+                
+                interactionDiv.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    if (e.touches && e.touches[0]) {
+                        addParticles(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                });
+            }
+            
+            // Initialize
+            resizeCanvas();
+            initParticles();
+            animate();
+        }
+        
+        // Custom fullscreen functionality
+        function toggleCustomFullscreen() {
+            const overlay = document.getElementById('fullscreen-overlay');
+            if (overlay.classList.contains('active')) {
+                exitCustomFullscreen();
+            } else {
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        
+        function exitCustomFullscreen() {
+            const overlay = document.getElementById('fullscreen-overlay');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // Browser fullscreen function
+        function toggleGameFullscreen() {
+            const iframe = document.getElementById('iframe-in-game');
+            if (!iframe) return;
+            
+            if (iframe.requestFullscreen) {
+                iframe.requestFullscreen();
+            } else if (iframe.webkitRequestFullscreen) {
+                iframe.webkitRequestFullscreen();
+            } else if (iframe.msRequestFullscreen) {
+                iframe.msRequestFullscreen();
+            } else if (iframe.mozRequestFullScreen) {
+                iframe.mozRequestFullScreen();
+            }
+        }
+        
+        // Handle escape key for custom fullscreen
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                exitCustomFullscreen();
+            }
+        });
+        
+        // Initialize when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', createParticleSystem);
+        } else {
+            createParticleSystem();
+        }
+    </script>
+</body>
+</html>
